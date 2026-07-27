@@ -65,3 +65,15 @@ jobs:
           authors=$(node -p "JSON.parse(require('fs').readFileSync('index.json','utf8')).authors.length")
           gh release create "$TAG" --title "$TAG" \
             --notes "작가 ${authors}명 / 팩 ${packs}개 — CDN: https://cdn.jsdelivr.net/gh/$GITHUB_REPOSITORY@$TAG/index.json"
+
+      # GITHUB_TOKEN이 만든 릴리스는 다른 workflow를 트리거하지 않는다 (무한루프 방지 기본 동작).
+      # 따라서 웹 갤러리 재배포는 on: release가 아니라 여기서 직접 훅을 때린다.
+      - name: Vercel Deploy Hook (웹 갤러리 재배포)
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$HOOK" ]; then
+            curl -fsS -X POST "$HOOK" > /dev/null && echo "deploy hook 호출 완료"
+          else
+            echo "VERCEL_DEPLOY_HOOK 시크릿 미설정 — 생략 (웹 붙일 때 설정)"
+          fi

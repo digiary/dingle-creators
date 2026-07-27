@@ -52,11 +52,15 @@ for (const { authorId, pack, totalBytes } of packs) {
   }
   authorsById.get(authorId).packIds.push(pack.id);
 
+  // 목록용 슬림 항목 — 에셋 전체 목록은 넣지 않는다 (인덱스 비대화 방지).
+  // 상세 화면은 `${base}/pack.json`을 따로 받아 `${base}/{상대경로}`로 잇는다.
+  const { assets, ...packMeta } = pack;
   packEntries.push({
-    ...pack,
+    ...packMeta,
     authorId,
     cover: cdnUrl('packs', authorId, pack.id, pack.cover),
-    assets: pack.assets.map((a) => cdnUrl('packs', authorId, pack.id, a)),
+    base: cdnUrl('packs', authorId, pack.id),
+    assetCount: assets.length,
     totalBytes,
   });
 }
