@@ -11,5 +11,9 @@
   "license": "cc-by",
   "original": true,
   "createdAt": "2026-07-27",
-  "updatedAt": "2026-07-27"
+  "updatedAt": "2026-07-27",
+  "preview": [
+    "preview/01.webp",
+    "preview/02.webp"
+  ]
 }

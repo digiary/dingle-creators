@@ -72,6 +72,27 @@
         "minLength": 2,
         "maxLength": 40
       }
+    },
+    "preview": {
+      "type": "array",
+      "description": "목록용 썸네일(preview/ 하위, 256px webp) — theme 외 타입 전용. 비우면 normalize.mjs가 에셋 파일명 오름차순 앞 9개로 자동 생성. 대표 스티커를 고르려면 직접 지정.",
+      "minItems": 1,
+      "maxItems": 9,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^preview/[a-z0-9][a-z0-9._-]*\\.webp$"
+      }
+    },
+    "swatch": {
+      "type": "array",
+      "description": "대표 색상 4개 — theme 타입 전용. 보통 build-index.mjs가 theme.json에서 자동 추출하므로 직접 쓰지 않는다 (수동 오버라이드용).",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "pattern": "^#[0-9A-Fa-f]{6}$"
+      }
     }
   },
   "allOf": [
@@ -89,7 +110,8 @@
             "contains": { "type": "string", "pattern": "\\.json$" },
             "minContains": 1,
             "maxContains": 1
-          }
+          },
+          "preview": false
         }
       },
       "else": {
@@ -100,7 +122,8 @@
               "type": "string",
               "pattern": "^assets/[a-z0-9][a-z0-9._-]*\\.(png|jpg|jpeg|webp)$"
             }
-          }
+          },
+          "swatch": false
         }
       }
     }

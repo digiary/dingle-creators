@@ -29,6 +29,58 @@ if (!tag || !/^packs-v\d+$/.test(tag)) {
 const CDN_BASE = `https://cdn.jsdelivr.net/gh/${repo}@${tag}`;
 const cdnUrl = (...segments) => `${CDN_BASE}/${segments.join('/')}`;
 
+// ── swatch 추출 (theme 팩) ──
+// 스와치 4칸: 배경 / 텍스트 / 강조 / 보조. uiPalette에는 진짜 강조색 키가 없어서
+// (전부 배경·보더 계열) 강조는 uiTokens의 --ui-primary-bg(주 버튼색)에서 가져온다.
+// 파스텔 테마에서 네 칸이 다 비슷해지지 않게, 보조는 이미 뽑힌 색들과
+// 명도 거리가 가장 먼 팔레트 색을 고른다.
+
+const luminance = (hex) => {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return 0.2126 * ((n >> 16) & 0xff) + 0.7152 * ((n >> 8) & 0xff) + 0.0722 * (n & 0xff);
+};
+/** #RRGGBBAA → #RRGGBB. 반투명(알파 < 0.9)은 null — 스와치로 쓸 수 없는 색 */
+const solidHex = (value) => {
+  if (typeof value !== 'string' || !/^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$/.test(value)) return null;
+  if (value.length === 9 && parseInt(value.slice(7, 9), 16) < 230) return null;
+  return value.slice(0, 7).toUpperCase();
+};
+
+function extractSwatch(theme) {
+  const picked = [];
+  const addUnique = (hex) => {
+    if (hex && !picked.includes(hex)) picked.push(hex);
+  };
+  addUnique(solidHex(theme.uiPalette.appBackground)); // 배경
+  addUnique(solidHex(theme.uiPalette.textColorPrimary)); // 텍스트
+  addUnique(solidHex(theme.uiTokens['--ui-primary-bg'])); // 강조
+
+  // 보조(+ 위에서 중복 탈락한 칸): 뽑힌 색들과 명도 거리가 가장 먼 색을 채운다.
+  // 키를 정렬해 순회 — 파일 내 키 순서에 의존하지 않는 결정적 선택.
+  const pool = Object.keys(theme.uiPalette)
+    .sort()
+    .map((k) => solidHex(theme.uiPalette[k]))
+    .filter((h) => h !== null);
+  while (picked.length < 4) {
+    let best = null;
+    let bestDist = -1;
+    for (const hex of pool) {
+      if (picked.includes(hex)) continue;
+      const dist = Math.min(...picked.map((p) => Math.abs(luminance(hex) - luminance(p))));
+      if (dist > bestDist) {
+        bestDist = dist;
+        best = hex;
+      }
+    }
+    if (best === null) break; // 팔레트 전체가 동일색인 퇴화 케이스
+    picked.push(best);
+  }
+  while (picked.length < 4) picked.push(picked[picked.length - 1] ?? '#FFFFFF');
+
+  // 밝은 색 → 어두운 색 순으로 정렬해 표시 일관성 확보
+  return picked.sort((a, b) => luminance(b) - luminance(a));
+}
+
 const { errors, warnings, packs } = await validateRepo();
 for (const w of warnings) console.warn(`WARN  ${w}`);
 if (errors.length > 0) {
@@ -54,15 +106,32 @@ for (const { authorId, pack, totalBytes } of packs) {
 
   // 목록용 슬림 항목 — 에셋 전체 목록은 넣지 않는다 (인덱스 비대화 방지).
   // 상세 화면은 `${base}/pack.json`을 따로 받아 `${base}/{상대경로}`로 잇는다.
-  const { assets, ...packMeta } = pack;
-  packEntries.push({
+  const { assets, preview, swatch, ...packMeta } = pack;
+  const entry = {
     ...packMeta,
     authorId,
     cover: cdnUrl('packs', authorId, pack.id, pack.cover),
     base: cdnUrl('packs', authorId, pack.id),
     assetCount: assets.length,
     totalBytes,
-  });
+  };
+
+  if (pack.type === 'theme') {
+    // swatch — pack.json의 수동 지정이 있으면 존중, 없으면 theme.json에서 추출
+    if (swatch) {
+      entry.swatch = swatch;
+    } else {
+      const themeAsset = assets.find((a) => a.endsWith('.json'));
+      const theme = JSON.parse(readFileSync(path.join(ROOT, 'packs', authorId, pack.id, themeAsset), 'utf8'));
+      entry.swatch = extractSwatch(theme);
+    }
+  } else {
+    // preview — 파일명만 넣는다. 앱이 `${base}/preview/{name}`으로 잇는다
+    // (절대 URL 9개면 팩당 +900B — base 중복 정보라 뺀다). 항상 존재, 없으면 빈 배열.
+    entry.preview = (preview ?? []).map((p) => p.replace(/^preview\//, ''));
+  }
+
+  packEntries.push(entry);
 }
 
 // aliases — 슬러그 변경 시 옛 참조를 현재 값으로 잇는다 (앱은 설치 기록·링크 조회 시 이 맵을 먼저 본다)

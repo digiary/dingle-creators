@@ -9,6 +9,7 @@
  *  5. 파일당·팩당 용량 상한
  *  6. SNS 링크 도메인 화이트리스트
  *  7. theme 팩의 theme.json 스키마 검증
+ *  8. preview 썸네일 — 실존, 원본 에셋 대응, 용량 상한, 디코딩, 고아 파일(경고)
  *
  * original !== true 팩은 오류가 아니라 경고 — 인덱스 생성 단계에서 제외된다.
  */
@@ -36,6 +37,16 @@ export const SIZE_POLICY = {
 };
 export const MAX_AVATAR_BYTES = 256 * KB;
 export const MAX_COVER_BYTES = 1 * MB;
+// 목록용 썸네일(preview/) — 배경은 사진성이라 상한을 올린다. 자동 화질 강등은 두지 않고
+// 초과분은 여기서 에러로 잡아 운영자가 원본을 보고 판단하게 한다.
+// 폴더 합계는 장당 상한 × 9로 유도한다 — 고정 합계를 따로 두면 장당 상한과 산술 충돌
+// (48KB × 9 > 200KB)이 생겨 정상 팩이 이유 없이 거절된다.
+export const MAX_PREVIEW_COUNT = 9;
+export const PREVIEW_POLICY = {
+  perFile: 32 * KB,
+  perFileBackground: 48 * KB,
+};
+export const previewTotalCap = (perFileCap) => perFileCap * MAX_PREVIEW_COUNT;
 const ALLOWED_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.json']);
 
 const fmtSize = (bytes) => (bytes >= MB ? `${bytes / MB}MB` : `${bytes / KB}KB`);
@@ -275,6 +286,51 @@ export async function validateRepo() {
             errors.push(`${rel(entry, 'assets', file)}: 허용되지 않는 확장자`);
           } else if (!declared.has(file)) {
             errors.push(`${rel(entry, 'assets', file)}: pack.json assets에 선언되지 않은 파일`);
+          }
+        }
+      }
+
+      // preview 썸네일 (theme 외 타입 — theme의 preview는 스키마가 거부)
+      const stem = (p) => path.basename(p).replace(/\.[^.]+$/, '');
+      if (pack.type !== 'theme') {
+        if (!Array.isArray(pack.preview) || pack.preview.length === 0) {
+          warnings.push(`${rel(entry)}: preview 없음 — normalize.mjs를 실행하면 자동 생성됩니다 (인덱스에는 빈 배열로 실림)`);
+        } else {
+          const assetStems = new Set(pack.assets.map(stem));
+          const perFileCap = pack.type === 'background' ? PREVIEW_POLICY.perFileBackground : PREVIEW_POLICY.perFile;
+          let previewTotal = 0;
+          for (const ref of pack.preview) {
+            if (!assetStems.has(stem(ref))) {
+              errors.push(`${rel(entry, ref)}: 대응하는 원본 에셋이 assets에 없음 (수동 지정 오타 의심)`);
+            }
+            const previewFile = path.join(packPath, ref);
+            if (!existsSync(previewFile)) {
+              errors.push(`${rel(entry, ref)}: 썸네일 파일 없음 — normalize.mjs 실행 필요`);
+              continue;
+            }
+            const size = statSync(previewFile).size;
+            previewTotal += size;
+            if (size > perFileCap) {
+              errors.push(`${rel(entry, ref)}: 썸네일 ${fmtSize(perFileCap)} 초과 (${fmtSize(size)})`);
+            }
+            await checkDecode(previewFile, rel(entry, ref));
+          }
+          const totalCap = previewTotalCap(perFileCap);
+          if (previewTotal > totalCap) {
+            errors.push(`${rel(entry, 'preview')}: 썸네일 합계 ${fmtSize(totalCap)} 초과 (${fmtSize(previewTotal)})`);
+          }
+        }
+      }
+
+      // preview/ 폴더의 고아 파일 — 에셋을 뺐을 때 남는다. 인덱스엔 안 실리지만 리포 용량을 먹는다.
+      const previewDir = path.join(packPath, 'preview');
+      if (existsSync(previewDir)) {
+        const declaredPreviews = new Set((pack.preview ?? []).map((p) => p.replace(/^preview\//, '')));
+        for (const file of readdirSync(previewDir)) {
+          if (path.extname(file).toLowerCase() !== '.webp') {
+            errors.push(`${rel(entry, 'preview', file)}: 썸네일은 webp만 허용`);
+          } else if (!declaredPreviews.has(file)) {
+            warnings.push(`${rel(entry, 'preview', file)}: pack.json preview에 없는 고아 썸네일 — 삭제 권장`);
           }
         }
       }
