@@ -60,7 +60,8 @@ jobs:
           git add index.json
           git commit -m "chore: index for $TAG [skip ci]"
           git tag "$TAG"
-          git push origin main --follow-tags
+          # --follow-tags는 annotated 태그만 푸시하므로 태그를 명시적으로 푸시한다
+          git push origin main "refs/tags/$TAG"
           packs=$(node -p "JSON.parse(require('fs').readFileSync('index.json','utf8')).packs.length")
           authors=$(node -p "JSON.parse(require('fs').readFileSync('index.json','utf8')).authors.length")
           gh release create "$TAG" --title "$TAG" \
