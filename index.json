@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-27T08:33:14.582Z",
+  "tag": "packs-v1",
+  "curated": [
+    "haepi-bear/bear-daily",
+    "haepi-bear/milk-latte"
+  ],
+  "aliases": {
+    "authors": {},
+    "packs": {}
+  },
+  "authors": [
+    {
+      "id": "haepi-bear",
+      "name": "해피베어",
+      "bio": "곰돌이만 그리는 샘플 작가",
+      "avatar": "https://cdn.jsdelivr.net/gh/digiary/dingle-creators@packs-v1/packs/haepi-bear/avatar.webp",
+      "links": [
+        {
+          "type": "x",
+          "url": "https://x.com/binglehaepi"
+        },
+        {
+          "type": "instagram",
+          "url": "https://instagram.com/binglehaepi"
+        }
+      ],
+      "joinedAt": "2026-07-27",
+      "packIds": [
+        "bear-daily",
+        "milk-latte"
+      ]
+    },
+    {
+      "id": "mono-paper",
+      "name": "모노페이퍼",
+      "bio": "차분한 속지와 배경을 만드는 샘플 작가",
+      "avatar": "https://cdn.jsdelivr.net/gh/digiary/dingle-creators@packs-v1/packs/mono-paper/avatar.webp",
+      "links": [
+        {
+          "type": "homepage",
+          "url": "https://digitalscrapdiary.app"
+        }
+      ],
+      "joinedAt": "2026-07-27",
+      "packIds": [
+        "grid-note"
+      ]
+    }
+  ],
+  "packs": [
+    {
+      "id": "bear-daily",
+      "type": "sticker",
+      "title": "곰 일상 스티커",
+      "description": "곰돌이의 하루를 담은 샘플 스티커 4종",
+      "cover": "https://cdn.jsdelivr.net/gh/digiary/dingle-creators@packs-v1/packs/haepi-bear/bear-daily/cover.webp",
+      "license": "dingle-only",
+      "original": true,
+      "createdAt": "2026-07-27",
+      "updatedAt": "2026-07-27",
+      "authorId": "haepi-bear",
+      "base": "https://cdn.jsdelivr.net/gh/digiary/dingle-creators@packs-v1/packs/haepi-bear/bear-daily",
+      "assetCount": 4,
+      "totalBytes": 25904
+    },
+    {
+      "id": "milk-latte",
+      "type": "theme",
+      "title": "밀크라떼 테마",
+      "description": "포근한 파스텔 톤 샘플 테마",
+      "cover": "https://cdn.jsdelivr.net/gh/digiary/dingle-creators@packs-v1/packs/haepi-bear/milk-latte/cover.webp",
+      "license": "cc0",
+      "original": true,
+      "createdAt": "2026-07-27",
+      "updatedAt": "2026-07-27",
+      "authorId": "haepi-bear",
+      "base": "https://cdn.jsdelivr.net/gh/digiary/dingle-creators@packs-v1/packs/haepi-bear/milk-latte",
+      "assetCount": 2,
+      "totalBytes": 8150
+    },
+    {
+      "id": "grid-note",
+      "type": "background",
+      "title": "모눈 노트 배경",
+      "description": "은은한 모눈 패턴 샘플 배경 2종 (v1 앱 미노출 타입 — 스키마 검증용)",
+      "cover": "https://cdn.jsdelivr.net/gh/digiary/dingle-creators@packs-v1/packs/mono-paper/grid-note/cover.webp",
+      "license": "cc-by",
+      "original": true,
+      "createdAt": "2026-07-27",
+      "updatedAt": "2026-07-27",
+      "authorId": "mono-paper",
+      "base": "https://cdn.jsdelivr.net/gh/digiary/dingle-creators@packs-v1/packs/mono-paper/grid-note",
+      "assetCount": 2,
+      "totalBytes": 918
+    }
+  ]
+}
