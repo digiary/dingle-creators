@@ -29,6 +29,8 @@ docs/GUIDELINES.md       ← 작가용 규격 문서
 - 확장자 검사에 더해 **sharp로 실제 디코딩 검증** — 이름만 바꾼 파일 차단 (`tools/validate.mjs`)
 - SNS 링크는 타입별 도메인 화이트리스트로 검증하며, 미스매치는 CI 에러
 - 라이선스 조항: `docs/LICENSES.md` / 팩 내리기 절차: `docs/TAKEDOWN_RUNBOOK.md`
+- **슬러그 변경**: 폴더명·id를 바꾼 뒤 옛 슬러그를 `formerIds`에 남긴다 →
+  index.json의 `aliases`로 들어가 기존 설치 기록·링크가 계속 동작한다. 충돌은 CI가 잡는다
 
 ### 용량 상한 (파일당 / 팩 전체)
 

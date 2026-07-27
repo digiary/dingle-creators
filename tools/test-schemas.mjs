@@ -38,6 +38,9 @@ expect('대문자·언더스코어 슬러그 거부', validateAuthor({ ...goodAu
 expect('미지원 링크 타입 거부', validateAuthor({ ...goodAuthor, links: [{ type: 'youtube', url: 'https://youtube.com/@a' }] }), false);
 expect('http 링크 거부', validateAuthor({ ...goodAuthor, links: [{ type: 'x', url: 'http://x.com/a' }] }), false);
 expect('알 수 없는 최상위 키 거부', validateAuthor({ ...goodAuthor, followers: 100 }), false);
+expect('formerIds 허용', validateAuthor({ ...goodAuthor, formerIds: ['old-slug'] }), true);
+expect('formerIds 형식 오류 거부', validateAuthor({ ...goodAuthor, formerIds: ['Old_Slug'] }), false);
+expect('pack formerIds 허용', validatePack({ ...goodSticker, formerIds: ['bear-day'] }), true);
 
 // pack 부정 케이스
 expect('미지원 라이선스 거부', validatePack({ ...goodSticker, license: 'paid' }), false);

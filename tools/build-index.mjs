@@ -2,7 +2,7 @@
  * index.json 생성 — 검증 통과한 팩만 포함, CDN 절대 URL을 박아 넣는다.
  * 앱은 경로를 조립하지 않고 이 URL을 그대로 쓴다.
  *
- *   node tools/build-index.mjs --tag packs-v3 [--repo binglehaepi/dingle-creators] [--out index.json]
+ *   node tools/build-index.mjs --tag packs-v3 [--repo digiary/dingle-creators] [--out index.json]
  *
  * CI(GitHub Action)가 태그를 만들기 직전에 실행한다. 손으로 실행·수정하지 말 것.
  */
@@ -19,7 +19,7 @@ const opt = (name, fallback) => {
   return i >= 0 ? args[i + 1] : fallback;
 };
 const tag = opt('--tag');
-const repo = opt('--repo', 'binglehaepi/dingle-creators');
+const repo = opt('--repo', 'digiary/dingle-creators');
 const outFile = path.resolve(ROOT, opt('--out', 'index.json'));
 if (!tag || !/^packs-v\d+$/.test(tag)) {
   console.error('사용법: node tools/build-index.mjs --tag packs-vN [--repo user/repo] [--out index.json]');
@@ -61,6 +61,42 @@ for (const { authorId, pack, totalBytes } of packs) {
   });
 }
 
+// aliases — 슬러그 변경 시 옛 참조를 현재 값으로 잇는다 (앱은 설치 기록·링크 조회 시 이 맵을 먼저 본다)
+// 옛 슬러그가 현재 누군가의 슬러그와 충돌하면 CI 실패.
+const aliases = { authors: {}, packs: {} };
+{
+  const currentAuthorIds = new Set(authorsById.keys());
+  const currentPackRefs = new Set(packEntries.map((p) => `${p.authorId}/${p.id}`));
+  for (const author of authorsById.values()) {
+    for (const oldId of author.formerIds ?? []) {
+      if (currentAuthorIds.has(oldId)) {
+        console.error(`ERROR ${author.id}: formerId "${oldId}"가 현재 다른 작가 슬러그와 충돌`);
+        process.exit(1);
+      }
+      aliases.authors[oldId] = author.id;
+    }
+  }
+  for (const p of packEntries) {
+    const authorRefs = [p.authorId, ...(authorsById.get(p.authorId).formerIds ?? [])];
+    const packIds = [p.id, ...(p.formerIds ?? [])];
+    for (const a of authorRefs) {
+      for (const pk of packIds) {
+        const ref = `${a}/${pk}`;
+        if (ref === `${p.authorId}/${p.id}`) continue;
+        if (currentPackRefs.has(ref)) {
+          console.error(`ERROR ${p.authorId}/${p.id}: alias "${ref}"가 현재 다른 팩과 충돌`);
+          process.exit(1);
+        }
+        if (aliases.packs[ref]) {
+          console.error(`ERROR alias "${ref}"가 두 팩(${aliases.packs[ref]}, ${p.authorId}/${p.id})에서 중복`);
+          process.exit(1);
+        }
+        aliases.packs[ref] = `${p.authorId}/${p.id}`;
+      }
+    }
+  }
+}
+
 // 큐레이션 — curated.json의 authorId/packId 중 실존하는 것만 (takedown 후 잔존 항목은 경고·제외)
 let curated = [];
 try {
@@ -82,6 +118,7 @@ const index = {
   generatedAt: new Date().toISOString(),
   tag,
   curated,
+  aliases,
   authors: [...authorsById.values()].sort(byId),
   packs: packEntries.sort((a, b) => a.authorId.localeCompare(b.authorId) || byId(a, b)),
 };

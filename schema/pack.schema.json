@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/binglehaepi/dingle-creators/blob/main/schema/pack.schema.json",
+  "$id": "https://github.com/digiary/dingle-creators/blob/main/schema/pack.schema.json",
   "title": "Dingle Creators pack.json",
   "description": "팩 메타데이터. packs/{authorId}/{packId}/pack.json — id는 폴더명과 일치해야 한다(CI 검증). 에셋 실존·용량 상한은 CI에서 코드로 검사한다.",
   "type": "object",
@@ -60,6 +60,18 @@
       "type": "string",
       "description": "갱신일 — 설치된 팩의 [업데이트] 표시 기준",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "formerIds": {
+      "type": "array",
+      "description": "과거에 쓰던 팩 슬러그 — 변경 시 옛 값을 남기면 index.json의 aliases로 들어간다",
+      "uniqueItems": true,
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "minLength": 2,
+        "maxLength": 40
+      }
     }
   },
   "allOf": [

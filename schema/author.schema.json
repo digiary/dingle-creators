@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/binglehaepi/dingle-creators/blob/main/schema/author.schema.json",
+  "$id": "https://github.com/digiary/dingle-creators/blob/main/schema/author.schema.json",
   "title": "Dingle Creators author.json",
   "description": "작가 프로필. packs/{authorId}/author.json — id는 폴더명과 일치해야 한다(CI 검증).",
   "type": "object",
@@ -54,6 +54,18 @@
       "type": "string",
       "description": "합류일 YYYY-MM-DD",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "formerIds": {
+      "type": "array",
+      "description": "과거에 쓰던 슬러그 — 슬러그 변경 시 옛 값을 여기 남기면 index.json의 aliases로 들어가 옛 참조(설치 기록·링크)가 살아난다",
+      "uniqueItems": true,
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "minLength": 2,
+        "maxLength": 40
+      }
     }
   }
 }
