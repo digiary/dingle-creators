@@ -1,0 +1,67 @@
+# packs/ 푸시 → 검증 → index.json 생성 → 태그 자동 증가 → 릴리스
+#
+# - 트리거는 packs/** 만: 콘텐츠가 바뀔 때만 새 태그를 만든다.
+#   (schema/tools 변경은 다음 콘텐츠 푸시에 자연 반영. 강제 재발행은 workflow_dispatch)
+# - 루프 방지: 이 워크플로가 만드는 커밋은 index.json만 건드리므로 재트리거되지 않는다.
+name: publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packs/**'
+      - 'curated.json'
+  workflow_dispatch: # 수동 재발행 (예: takedown 후 강제 릴리스, 검증 규칙 변경 반영)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 태그 번호 계산에 전체 태그 필요
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: 스키마 부정 케이스 테스트
+        run: npm test
+
+      - name: packs/ 검증 (스키마·용량·화이트리스트·디코딩)
+        run: npm run validate
+
+      - name: 다음 태그 계산
+        id: tag
+        run: |
+          last=$(git tag -l 'packs-v*' | sed 's/packs-v//' | sort -n | tail -1)
+          echo "tag=packs-v$(( ${last:-0} + 1 ))" >> "$GITHUB_OUTPUT"
+
+      - name: index.json 생성
+        run: node tools/build-index.mjs --tag "${{ steps.tag.outputs.tag }}" --repo "$GITHUB_REPOSITORY"
+
+      - name: 커밋 + 태그 + 릴리스
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          git commit -m "chore: index for $TAG [skip ci]"
+          git tag "$TAG"
+          git push origin main --follow-tags
+          packs=$(node -p "JSON.parse(require('fs').readFileSync('index.json','utf8')).packs.length")
+          authors=$(node -p "JSON.parse(require('fs').readFileSync('index.json','utf8')).authors.length")
+          gh release create "$TAG" --title "$TAG" \
+            --notes "작가 ${authors}명 / 팩 ${packs}개 — CDN: https://cdn.jsdelivr.net/gh/$GITHUB_REPOSITORY@$TAG/index.json"

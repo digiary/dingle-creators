@@ -8,6 +8,7 @@ jsDelivr는 **태그마다 영구 URL**이 생긴다. 폴더를 지우고 새 �
 ### 1. 폴더 삭제 + 새 태그
 ```bash
 git rm -r packs/{authorId}/{packId}      # 작가 전체를 내릴 땐 packs/{authorId}
+# curated.json에 올라가 있으면 함께 제거 (잊어도 인덱스 생성 시 경고 후 자동 제외됨)
 git commit -m "takedown: {packId} (사유 요약)"
 git push
 # → Action이 index.json 재생성 + 새 태그/릴리스 생성
@@ -34,12 +35,14 @@ gh release delete packs-vN --yes
 ### 3. jsDelivr 캐시 purge
 태그를 지워도 CDN 엣지 캐시에는 남아 있을 수 있다. 파일 단위로 purge한다.
 
-```
-https://purge.jsdelivr.net/gh/{user}/dingle-creators@{태그}/{파일경로}
+```bash
+# 태그를 로컬에서 지우기 전에 실행 (index.json을 git 히스토리에서 읽는다)
+node tools/purge.mjs packs-vN {authorId}/{packId}   # 특정 팩만
+node tools/purge.mjs packs-vN                        # 태그 전체 + index.json
 ```
 
-최소한 삭제한 태그들의 `index.json`과 해당 팩의 에셋 경로 전부에 대해 호출.
-(스크립트: `node tools/purge.mjs {authorId}/{packId} packs-vN` — 3단계 Action 작업에서 함께 작성)
+내부적으로 `https://purge.jsdelivr.net/gh/...` 를 파일 단위로 호출한다.
+해당 팩이 존재했던 **모든 태그**에 대해 반복할 것.
 
 ### 4. 한계 인지 + 기록
 - **이미 설치한 사용자의 로컬 파일은 회수할 수 없다.** (docs/LICENSES.md에 작가 대상으로 명시됨)

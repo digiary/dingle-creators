@@ -1,0 +1,7 @@
+{
+  "comment": "이번 주 진열대 — 운영자가 손으로 고른다 (알고리즘 아님). 항목은 authorId/packId. 인덱스 생성 시 index.json의 curated 배열로 들어가며, 존재하지 않는 팩은 경고 후 제외된다.",
+  "packs": [
+    "haepi-bear/bear-daily",
+    "haepi-bear/milk-latte"
+  ]
+}
