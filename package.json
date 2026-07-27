@@ -1,0 +1,16 @@
+{
+  "name": "dingle-creators",
+  "private": true,
+  "description": "딩글 작가 공유소 데이터 리포 — packs/ 검증·인덱스 생성 도구",
+  "type": "module",
+  "scripts": {
+    "validate": "node tools/validate.mjs",
+    "test": "node tools/test-schemas.mjs"
+  },
+  "devDependencies": {
+    "adm-zip": "^0.6.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "sharp": "^0.35.3"
+  }
+}

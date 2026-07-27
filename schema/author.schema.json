@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/binglehaepi/dingle-creators/blob/main/schema/author.schema.json",
+  "title": "Dingle Creators author.json",
+  "description": "작가 프로필. packs/{authorId}/author.json — id는 폴더명과 일치해야 한다(CI 검증).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "avatar", "joinedAt"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "작가 슬러그 — 소문자·숫자·하이픈만, 폴더명과 동일",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 40
+    },
+    "name": {
+      "type": "string",
+      "description": "작가 표시명",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "bio": {
+      "type": "string",
+      "description": "한 줄 소개",
+      "maxLength": 120
+    },
+    "avatar": {
+      "type": "string",
+      "pattern": "^avatar\\.(png|webp)$",
+      "description": "아바타 파일명 — basename은 avatar 고정, 정규화(normalize) 후 webp 허용"
+    },
+    "links": {
+      "type": "array",
+      "description": "SNS 링크. 도메인 화이트리스트는 CI와 앱 파서에서 코드로 강제한다.",
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "url"],
+        "properties": {
+          "type": {
+            "enum": ["x", "instagram", "postype", "grafolio", "pixiv", "linktree", "homepage"]
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "joinedAt": {
+      "type": "string",
+      "description": "합류일 YYYY-MM-DD",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+  }
+}

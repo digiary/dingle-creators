@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/binglehaepi/dingle-creators/blob/main/schema/pack.schema.json",
+  "title": "Dingle Creators pack.json",
+  "description": "팩 메타데이터. packs/{authorId}/{packId}/pack.json — id는 폴더명과 일치해야 한다(CI 검증). 에셋 실존·용량 상한은 CI에서 코드로 검사한다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "title", "cover", "assets", "license", "original", "createdAt", "updatedAt"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "팩 슬러그 — 소문자·숫자·하이픈만, 폴더명과 동일",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 40
+    },
+    "type": {
+      "description": "팩 타입 — 새 타입은 여기와 앱 렌더러/설치 핸들러에만 추가한다",
+      "enum": ["sticker", "background", "keyring", "header", "theme"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "description": {
+      "type": "string",
+      "description": "한 줄 설명",
+      "maxLength": 200
+    },
+    "cover": {
+      "type": "string",
+      "pattern": "^cover\\.(png|webp)$",
+      "description": "커버 파일명 — basename은 cover 고정, 정규화(normalize) 후 webp 허용"
+    },
+    "assets": {
+      "type": "array",
+      "description": "assets/ 하위 상대 경로 목록. 정지 이미지만 — SVG·GIF는 허용하지 않는다 (GIF는 내보내기 시 정지 프레임이 되어 작가 의도와 달라짐).",
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^assets/[a-z0-9][a-z0-9._-]*\\.(png|jpg|jpeg|webp|json)$"
+      }
+    },
+    "license": {
+      "description": "앱 상세 화면에 반드시 표시",
+      "enum": ["dingle-only", "cc-by-nc", "cc-by", "cc0"]
+    },
+    "original": {
+      "const": true,
+      "description": "1차 저작물 자가확인 — true가 아닌 팩은 리포에 커밋하지 않는다. 인덱스 생성기의 제외 로직은 이중 안전망."
+    },
+    "createdAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "updatedAt": {
+      "type": "string",
+      "description": "갱신일 — 설치된 팩의 [업데이트] 표시 기준",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "type": { "const": "theme" } },
+        "required": ["type"]
+      },
+      "then": {
+        "properties": {
+          "assets": {
+            "description": "theme 팩: theme.json 정확히 1개 + 미리보기 이미지 1개 이상",
+            "type": "array",
+            "minItems": 2,
+            "contains": { "type": "string", "pattern": "\\.json$" },
+            "minContains": 1,
+            "maxContains": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^assets/[a-z0-9][a-z0-9._-]*\\.(png|jpg|jpeg|webp)$"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

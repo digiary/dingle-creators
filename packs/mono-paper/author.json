@@ -1,0 +1,13 @@
+{
+  "id": "mono-paper",
+  "name": "모노페이퍼",
+  "bio": "차분한 속지와 배경을 만드는 샘플 작가",
+  "avatar": "avatar.webp",
+  "links": [
+    {
+      "type": "homepage",
+      "url": "https://digitalscrapdiary.app"
+    }
+  ],
+  "joinedAt": "2026-07-27"
+}

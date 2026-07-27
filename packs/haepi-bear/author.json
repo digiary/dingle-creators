@@ -1,0 +1,17 @@
+{
+  "id": "haepi-bear",
+  "name": "해피베어",
+  "bio": "곰돌이만 그리는 샘플 작가",
+  "avatar": "avatar.webp",
+  "links": [
+    {
+      "type": "x",
+      "url": "https://x.com/binglehaepi"
+    },
+    {
+      "type": "instagram",
+      "url": "https://instagram.com/binglehaepi"
+    }
+  ],
+  "joinedAt": "2026-07-27"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "grid-note",
+  "type": "background",
+  "title": "모눈 노트 배경",
+  "description": "은은한 모눈 패턴 샘플 배경 2종 (v1 앱 미노출 타입 — 스키마 검증용)",
+  "cover": "cover.webp",
+  "assets": [
+    "assets/01.webp",
+    "assets/02.webp"
+  ],
+  "license": "cc-by",
+  "original": true,
+  "createdAt": "2026-07-27",
+  "updatedAt": "2026-07-27"
+}

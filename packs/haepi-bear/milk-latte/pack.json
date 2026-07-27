@@ -1,0 +1,15 @@
+{
+  "id": "milk-latte",
+  "type": "theme",
+  "title": "밀크라떼 테마",
+  "description": "포근한 파스텔 톤 샘플 테마",
+  "cover": "cover.webp",
+  "assets": [
+    "assets/theme.json",
+    "assets/preview.webp"
+  ],
+  "license": "cc0",
+  "original": true,
+  "createdAt": "2026-07-27",
+  "updatedAt": "2026-07-27"
+}

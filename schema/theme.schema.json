@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/binglehaepi/dingle-creators/blob/main/schema/theme.schema.json",
+  "title": "Dingle theme.json (formatVersion 2)",
+  "description": "딩글 앱의 테마 내보내기 포맷과 동일. 키는 화이트리스트로 고정되며(additionalProperties: false) 값은 #RRGGBB 또는 #RRGGBBAA hex만 허용한다. 앱은 설치 시 이 스키마 검증 후에도 허용 키만 추출해 적용한다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "uiPalette", "uiTokens"],
+  "properties": {
+    "formatVersion": { "const": 2 },
+    "name": {
+      "type": "string",
+      "description": "테마 이름 — 설치 시 '내 테마' 등록 이름. 없으면 팩 제목을 쓴다.",
+      "maxLength": 40
+    },
+    "uiPalette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strokeColor",
+        "appBackground",
+        "notePaperBackground",
+        "noteOuterBorderColor",
+        "noteCenterFoldLineColor",
+        "widgetBorderColor",
+        "widgetSurfaceBackground",
+        "widgetInputBackground",
+        "profileHeaderBarBg",
+        "goalsHeaderBarBg",
+        "ddayHeaderBarBg",
+        "ohaasaHeaderBarBg",
+        "bucketHeaderBarBg",
+        "calendarDateHeaderBg",
+        "calendarWeekdayHeaderBg",
+        "calendarGridLineColor",
+        "calendarCellBackground",
+        "calendarTodayHighlightBg",
+        "monthTabBg",
+        "monthTabBgActive",
+        "monthTabBorderColor",
+        "monthTabTextColor",
+        "keyringMetalColor",
+        "keyringFrameBorderColor",
+        "cdWidgetBackground",
+        "cdDiscColor",
+        "cdScreenBg",
+        "cdButtonBg",
+        "cdDotColor",
+        "textColorPrimary"
+      ],
+      "properties": {
+        "strokeColor": { "$ref": "#/$defs/hexColor" },
+        "appBackground": { "$ref": "#/$defs/hexColor" },
+        "notePaperBackground": { "$ref": "#/$defs/hexColor" },
+        "noteOuterBorderColor": { "$ref": "#/$defs/hexColor" },
+        "noteCenterFoldLineColor": { "$ref": "#/$defs/hexColor" },
+        "widgetBorderColor": { "$ref": "#/$defs/hexColor" },
+        "widgetSurfaceBackground": { "$ref": "#/$defs/hexColor" },
+        "widgetInputBackground": { "$ref": "#/$defs/hexColor" },
+        "profileHeaderBarBg": { "$ref": "#/$defs/hexColor" },
+        "goalsHeaderBarBg": { "$ref": "#/$defs/hexColor" },
+        "ddayHeaderBarBg": { "$ref": "#/$defs/hexColor" },
+        "ohaasaHeaderBarBg": { "$ref": "#/$defs/hexColor" },
+        "bucketHeaderBarBg": { "$ref": "#/$defs/hexColor" },
+        "calendarDateHeaderBg": { "$ref": "#/$defs/hexColor" },
+        "calendarWeekdayHeaderBg": { "$ref": "#/$defs/hexColor" },
+        "calendarGridLineColor": { "$ref": "#/$defs/hexColor" },
+        "calendarCellBackground": { "$ref": "#/$defs/hexColor" },
+        "calendarTodayHighlightBg": { "$ref": "#/$defs/hexColor" },
+        "monthTabBg": { "$ref": "#/$defs/hexColor" },
+        "monthTabBgActive": { "$ref": "#/$defs/hexColor" },
+        "monthTabBorderColor": { "$ref": "#/$defs/hexColor" },
+        "monthTabTextColor": { "$ref": "#/$defs/hexColor" },
+        "keyringMetalColor": { "$ref": "#/$defs/hexColor" },
+        "keyringFrameBorderColor": { "$ref": "#/$defs/hexColor" },
+        "cdWidgetBackground": { "$ref": "#/$defs/hexColor" },
+        "centerShadowColor": { "$ref": "#/$defs/hexColor" },
+        "cdDiscColor": { "$ref": "#/$defs/hexColor" },
+        "cdScreenBg": { "$ref": "#/$defs/hexColor" },
+        "cdButtonBg": { "$ref": "#/$defs/hexColor" },
+        "cdDotColor": { "$ref": "#/$defs/hexColor" },
+        "textColorPrimary": { "$ref": "#/$defs/hexColor" }
+      }
+    },
+    "uiTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "--ui-primary-bg",
+        "--ui-primary-text",
+        "--ui-primary-hover",
+        "--ui-danger-bg",
+        "--ui-danger-text",
+        "--ui-danger-hover",
+        "--ui-success-bg",
+        "--ui-success-text",
+        "--ui-success-hover",
+        "--ui-sunday-text"
+      ],
+      "properties": {
+        "--ui-primary-bg": { "$ref": "#/$defs/hexColor" },
+        "--ui-primary-text": { "$ref": "#/$defs/hexColor" },
+        "--ui-primary-hover": { "$ref": "#/$defs/hexColor" },
+        "--ui-danger-bg": { "$ref": "#/$defs/hexColor" },
+        "--ui-danger-text": { "$ref": "#/$defs/hexColor" },
+        "--ui-danger-hover": { "$ref": "#/$defs/hexColor" },
+        "--ui-success-bg": { "$ref": "#/$defs/hexColor" },
+        "--ui-success-text": { "$ref": "#/$defs/hexColor" },
+        "--ui-success-hover": { "$ref": "#/$defs/hexColor" },
+        "--ui-sunday-text": { "$ref": "#/$defs/hexColor" }
+      }
+    }
+  },
+  "$defs": {
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$"
+    }
+  }
+}

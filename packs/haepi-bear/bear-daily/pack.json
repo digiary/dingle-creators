@@ -1,0 +1,17 @@
+{
+  "id": "bear-daily",
+  "type": "sticker",
+  "title": "곰 일상 스티커",
+  "description": "곰돌이의 하루를 담은 샘플 스티커 4종",
+  "cover": "cover.webp",
+  "assets": [
+    "assets/01.webp",
+    "assets/02.webp",
+    "assets/03.webp",
+    "assets/04.webp"
+  ],
+  "license": "dingle-only",
+  "original": true,
+  "createdAt": "2026-07-27",
+  "updatedAt": "2026-07-27"
+}
