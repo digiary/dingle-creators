@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/digiary/dingle-creators/blob/main/schema/theme.schema.json",
-  "title": "Dingle theme.json (formatVersion 2)",
-  "description": "딩글 앱의 테마 내보내기 포맷과 동일. 키는 화이트리스트로 고정되며(additionalProperties: false) 값은 #RRGGBB 또는 #RRGGBBAA hex만 허용한다. 앱은 설치 시 이 스키마 검증 후에도 허용 키만 추출해 적용한다.",
+  "title": "Digiary theme.json (formatVersion 2)",
+  "description": "디지어리 앱의 테마 내보내기 포맷과 동일. 키는 화이트리스트로 고정되며(additionalProperties: false) 값은 #RRGGBB 또는 #RRGGBBAA hex만 허용한다. 앱은 설치 시 이 스키마 검증 후에도 허용 키만 추출해 적용한다.",
   "type": "object",
   "additionalProperties": false,
   "required": ["formatVersion", "uiPalette", "uiTokens"],

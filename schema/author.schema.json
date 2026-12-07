@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/digiary/dingle-creators/blob/main/schema/author.schema.json",
-  "title": "Dingle Creators author.json",
+  "title": "Digiary Creators author.json",
   "description": "작가 프로필. packs/{authorId}/author.json — id는 폴더명과 일치해야 한다(CI 검증).",
   "type": "object",
   "additionalProperties": false,

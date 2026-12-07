@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/digiary/dingle-creators/blob/main/schema/pack.schema.json",
-  "title": "Dingle Creators pack.json",
+  "title": "Digiary Creators pack.json",
   "description": "팩 메타데이터. packs/{authorId}/{packId}/pack.json — id는 폴더명과 일치해야 한다(CI 검증). 에셋 실존·용량 상한은 CI에서 코드로 검사한다.",
   "type": "object",
   "additionalProperties": false,
